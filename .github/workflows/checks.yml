@@ -68,8 +68,12 @@ jobs:
           PGDATABASE: booktown
 
   tests-windows:
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
 
     steps:
       - uses: actions/checkout@v3
@@ -80,6 +84,10 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
       - run: go mod download
       - run: make test
+        if: runner.arch != 'ARM64'
+      # The race detector is not supported on windows/arm64
+      - run: go test -v -cover ./pkg/...
+        if: runner.arch == 'ARM64'
 
   lint:
     runs-on: ubuntu-latest
