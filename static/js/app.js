@@ -1258,7 +1258,7 @@ function bindTableHeaderMenu() {
 
       switch(menuItem.data("action")) {
         case "display_value":
-          var value = $(context).text();
+          var value = formatJsonCell($(context).text());
           $("#content_modal .content").text(value);
           $("#content_modal").show();
           break;
@@ -1522,10 +1522,10 @@ function bindContentModalEvents() {
   });
 
   $("#results").on("dblclick", "td > div", function() {
-    var value = unescapeHtml($(this).html());
+    var value = $(this).text();
     if (!value) return;
 
-    $("#content_modal pre").html(value);
+    $("#content_modal pre").text(formatJsonCell(value));
     $("#content_modal").show();
   })
 }
