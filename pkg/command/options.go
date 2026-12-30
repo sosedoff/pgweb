@@ -31,6 +31,7 @@ type Options struct {
 	User                         string `long:"user" description:"Database user"`
 	Pass                         string `long:"pass" description:"Password for user"`
 	Passfile                     string `long:"passfile" description:"Local passwords file location"`
+	ExcludeDatabases             string `long:"exclude-databases" description:"Comma-separated database names to hide from the database selector"`
 	DbName                       string `long:"db" description:"Database name"`
 	SSLMode                      string `long:"ssl" description:"SSL mode"`
 	SSLRootCert                  string `long:"ssl-rootcert" description:"SSL certificate authority file"`
@@ -82,6 +83,10 @@ func ParseOptions(args []string) (Options, error) {
 	_, err = logrus.ParseLevel(opts.LogLevel)
 	if err != nil {
 		return opts, err
+	}
+
+	if opts.ExcludeDatabases == "" {
+		opts.ExcludeDatabases = getPrefixedEnvVar("EXCLUDE_DATABASES")
 	}
 
 	if opts.URL == "" {

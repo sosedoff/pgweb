@@ -73,7 +73,14 @@ Or set environment variable:
 
 ```
 PGWEB_SESSIONS=1 pgweb
+
 ```
+
+To hide specific databases from the selector and prevent switching to them,
+set `PGWEB_EXCLUDE_DATABASES=template0,template1` or pass
+`--exclude-databases=template0,template1`. Names are matched exactly.
+This setting does not replace PostgreSQL permissions.
+
 
 ## Testing
 

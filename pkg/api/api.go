@@ -239,6 +239,11 @@ func SwitchDb(c *gin.Context) {
 		return
 	}
 
+	if databaseExcluded(name, command.Opts.ExcludeDatabases) {
+		badRequest(c, errNotPermitted)
+		return
+	}
+
 	// Do not allow switching databases for connections from third-party backends
 	if conn.External {
 		badRequest(c, errSessionLocked)
@@ -344,6 +349,15 @@ func AnalyzeQuery(c *gin.Context) {
 	HandleQuery(fmt.Sprintf("EXPLAIN ANALYZE %s", query), c)
 }
 
+func databaseExcluded(name, excluded string) bool {
+	for _, entry := range strings.Split(excluded, ",") {
+		if entry = strings.TrimSpace(entry); entry != "" && entry == name {
+			return true
+		}
+	}
+	return false
+}
+
 // GetDatabases renders a list of all databases on the server
 func GetDatabases(c *gin.Context) {
 	if command.Opts.LockSession {
@@ -356,7 +370,16 @@ func GetDatabases(c *gin.Context) {
 		return
 	}
 
-	names, err := DB(c).Databases()
+	names, err := conn.Databases()
+	if err == nil {
+		visible := make([]string, 0, len(names))
+		for _, name := range names {
+			if !databaseExcluded(name, command.Opts.ExcludeDatabases) {
+				visible = append(visible, name)
+			}
+		}
+		names = visible
+	}
 	serveResult(c, names, err)
 }
 
